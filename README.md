@@ -33,22 +33,18 @@ All other libraries (SDL3, glad, glm, stb, json.h) are in `libraries/`.
 
 ### Linux
 
-1. Build SDL3 one time, so `libSDL3.so` is in `libraries/SDL-release-3.4.8/`:
-   ```
-   cd libraries/SDL-release-3.4.8
-   cmake -S . -B . -DCMAKE_BUILD_TYPE=Release && cmake --build . -j
-   ```
+1. Make sure `clang++` and `cmake` are installed, plus the X11/Wayland development packages that SDL3 needs (see SDL's `docs/README-linux.md`).
 2. From the project root, run:
    ```
    ./build.sh
    ```
+   The first build also builds SDL3 from `libraries/SDL-release-3.4.8/` into `build/SDL/` and copies `libSDL3.so` next to the game. Later builds skip this step.
 3. Run `./scoundrel` from inside `build/`.
 
 The build scripts copy `assets/` and `src/shaders/` into `build/` on every build.
 
 ### Troubleshooting
 
-- **`glad.c` fails with `-Wunused-but-set-global`:** newer Clang versions warn about a variable inside glad, and `-Werror` makes the warning an error. Add `-Wno-unused-but-set-global` to the compile line in the build script.
 - **Windows blocks `scoundrel.exe`** ("blocked by your organization's Device Guard policy"): Smart App Control rejects programs that are not signed. You cannot turn it off for one program, only in Windows Security, under App & browser control.
 
 ## How to play

@@ -25,7 +25,7 @@ echo BUILDING...
 echo.
 
 REM Debug build
-clang-cl /Zi /Od -W4 -Wextra -Werror -Wno-unused-variable -Wno-unused-parameter -Wno-unused-value^
+clang-cl /Zi /Od -W4 -Wextra -Werror -Wno-unused-variable -Wno-unused-parameter -Wno-unused-value -Wno-unknown-warning-option -Wno-unused-but-set-global^
 	 ..\src\main.cpp ^
 	 ..\src\log.cpp ^
 	 ..\src\application.cpp ^
