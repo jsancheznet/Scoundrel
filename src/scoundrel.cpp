@@ -47,7 +47,7 @@ void game::Init(renderer *RendererPtr, audio_system *AudioPtr, keyboard *Keyboar
         snprintf(Path, sizeof(Path), "assets/Sounds/CardPlace%u.wav", i + 1);
         CardPlaceSounds[i] = AssetMgr->LoadSound(Path, Channel_SFX);
     }
-    Music             = AssetMgr->LoadSound("assets/Sounds/Music.wav", Channel_Music);
+    Music             = AssetMgr->LoadSound("assets/Sounds/music.wav", Channel_Music);
 
     // The music starts once here and repeats for the whole session, NewGame() doesn't restart it
     Audio->SetChannelVolume(Channel_SFX, SfxVolume);
