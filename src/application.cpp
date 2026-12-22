@@ -127,7 +127,6 @@ void application::ToggleFullscreen()
             SDL_RestoreWindow(Window);
         }
 
-        // Remember where the window was so we can go back to it
         SDL_GetWindowPosition(Window, &WindowedRect.x, &WindowedRect.y);
         SDL_GetWindowSize(Window, &WindowedRect.w, &WindowedRect.h);
 

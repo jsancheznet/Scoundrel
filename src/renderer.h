@@ -66,8 +66,9 @@ struct character_glyph
 
 struct card_instance
 {
-    u64 FrontTexture;
-    u64 BackTexture;
+    u64 Texture;
+    glm::vec4 FrontUv;
+    glm::vec4 BackUv;
     glm::mat4 Model;
 };
 

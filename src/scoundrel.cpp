@@ -31,7 +31,7 @@ void game::Init(renderer *RendererPtr, audio_system *AudioPtr, keyboard *Keyboar
     CardsAreMoving = false;
 
     MarcellusFont = AssetMgr->LoadBitmapFont("assets/Fonts/Marcellus_sc.png", "assets/Fonts/Marcellus_sc.json");
-    CardBackTexture = AssetMgr->LoadTexture("assets/Textures/Scoundrel-Back.jpg");
+    CardAtlasTexture = AssetMgr->LoadTexture("assets/Textures/atlas.jpg");
     HeartTexture = AssetMgr->LoadTexture("assets/Textures/Heart.png");
     // Checked one time here, a missing icon would log two warnings on every frame
     HasHeartTexture = AssetMgr->GetTexture(HeartTexture) != nullptr;
@@ -338,9 +338,6 @@ void game::Render()
 
 void game::LoadDungeon()
 {
-    const char *SuitNames[Suit_Count] = {"Clubs", "Spades", "Diamonds", "Hearts"};
-    const char *RankNames[] = {"", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"}; // Indexed by Value
-
     Dungeon.reserve(DeckSize);
 
     for(i32 Suit = 0; Suit < Suit_Count; ++Suit)
@@ -351,16 +348,15 @@ void game::LoadDungeon()
 
         for(i32 Value = 2; Value <= MaxValue; ++Value)
         {
-            char Path[128];
-            snprintf(Path, sizeof(Path), "assets/Textures/Scoundrel-%s-%s.jpg", SuitNames[Suit], RankNames[Value]);
-
-            u64 FrontTexture = AssetMgr->LoadTexture(Path);
+            i32 Slot = CardAtlasBackSlot + 1 + (i32)Dungeon.size();
 
             // Face down, the back faces the camera. The pile height is set after shuffling
-            card Card = CreateCard(FrontTexture, CardBackTexture, DungeonPosition, glm::pi<f32>(), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec4(0.0f), Pile_Dungeon);
+            card Card = CreateCard(CardAtlasTexture, CardAtlasUv(Slot), CardAtlasUv(CardAtlasBackSlot), DungeonPosition, glm::pi<f32>(), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec4(0.0f), Pile_Dungeon);
             Card.Suit = (card_suit)Suit;
             Card.Type = (Suit == Suit_Diamonds) ? Card_Weapon : (Suit == Suit_Hearts) ? Card_Potion : Card_Monster;
             Card.Value = Value;
+            Card.Animation.Duration = CardMoveDuration;
+            Card.Animation.MaxLift = CardMaxLift;
 
             Dungeon.push_back(Card);
         }

@@ -1,21 +1,32 @@
 #include "typedefs.h"
 #include "card.h"
 
-card CreateCard(u64 Texture, u64 BackTexture, glm::vec3 Position, f32 Angle, glm::vec3 Axis, glm::vec4 Tint, card_pile Pile)
+glm::vec4 CardAtlasUv(i32 Slot)
+{
+    Assert(Slot >= 0 && Slot < CardAtlasColumns * CardAtlasRows);
+
+    i32 Column = Slot % CardAtlasColumns;
+    i32 Row = Slot / CardAtlasColumns;
+
+    f32 Width = 1.0f / (f32)CardAtlasColumns;
+    f32 Height = 1.0f / (f32)CardAtlasRows;
+
+    return glm::vec4((f32)Column * Width, 1.0f - (f32)(Row + 1) * Height, Width, Height);
+}
+
+card CreateCard(u64 CardAtlas, glm::vec4 FrontUv, glm::vec4 BackUv, glm::vec3 Position, f32 Angle, glm::vec3 Axis, glm::vec4 Tint, card_pile Pile)
 {
     card Result = {};
 
-    Result.Texture = Texture;
-    Result.BackTexture = BackTexture;
+    Result.CardAtlas = CardAtlas;
+    Result.FrontUv = FrontUv;
+    Result.BackUv = BackUv;
     Result.Position = Position;
     Result.Angle = Angle;
     Result.Axis = Axis;
     Result.Scale = CardSize;
     Result.Tint = Tint;
     Result.Pile = Pile;
-
-    Result.Animation.Duration = CardMoveDuration;
-    Result.Animation.MaxLift = CardMaxLift;
 
     return Result;
 }

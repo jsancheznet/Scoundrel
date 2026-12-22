@@ -13,9 +13,10 @@
 constexpr glm::vec2 CardSize = glm::vec2(6.3f, 8.8f);   // Centimeters
 constexpr f32 CardThickness = 0.03f;                    // Centimeters
 
-constexpr f32 CardMoveDuration = 0.35f; // Seconds
-constexpr f32 CardDealDelay    = 0.08f; // Seconds, so the cards of a deal leave the Dungeon one by one
-constexpr f32 CardMaxLift      = 4.0f;  // Centimeters, so a moving card passes over the piles
+// Made by tools/make_card_atlas.sh (or .bat). Slot 0 is the back, then the fronts in game::LoadDungeon() order
+constexpr i32 CardAtlasColumns  = 8;
+constexpr i32 CardAtlasRows     = 6;
+constexpr i32 CardAtlasBackSlot = 0;
 
 enum card_suit
 {
@@ -46,8 +47,9 @@ enum card_pile
 
 struct card
 {
-    u64 Texture;
-    u64 BackTexture;
+    u64 CardAtlas;
+    glm::vec4 FrontUv;
+    glm::vec4 BackUv;
     glm::vec3 Position;
     f32 Angle;
     glm::vec3 Axis;
@@ -68,4 +70,6 @@ struct card
     b32 ContainsPoint(glm::vec3 Point);
 };
 
-card CreateCard(u64 Texture, u64 BackTexture, glm::vec3 Position, f32 Angle, glm::vec3 Axis, glm::vec4 Tint, card_pile Pile);
+glm::vec4 CardAtlasUv(i32 Slot);
+
+card CreateCard(u64 CardAtlas, glm::vec4 FrontUv, glm::vec4 BackUv, glm::vec3 Position, f32 Angle, glm::vec3 Axis, glm::vec4 Tint, card_pile Pile);

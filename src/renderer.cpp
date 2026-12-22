@@ -304,12 +304,10 @@ void renderer::DrawTexture(u64 AssetHandle, vec3 Position, vec2 Scale, f32 Rotat
     Sprites.push_back(Sprite);
 }
 
-// Angle is in radians, Axis doesn't need to be normalized (glm::rotate normalizes it)
 void renderer::DrawCard(const card &Card)
 {
-    texture *Front = AssetMgr.GetTexture(Card.Texture);
-    texture *Back = AssetMgr.GetTexture(Card.BackTexture);
-    if(Front == nullptr || Back == nullptr)
+    texture *Texture = AssetMgr.GetTexture(Card.CardAtlas);
+    if(Texture == nullptr)
     {
         Log(Warning, "renderer::DrawCard() - Tried to draw a card with an invalid texture handle");
         return;
@@ -321,13 +319,14 @@ void renderer::DrawCard(const card &Card)
         return;
     }
 
-    // Model = Translate * Rotate, the card mesh is already in world units (cm)
+    // The card mesh is already in world units (cm)
     glm::mat4 Model = glm::translate(glm::mat4(1.0f), Card.Position);
     Model = glm::rotate(Model, Card.Angle, Card.Axis);
 
     card_instance CardInst = {};
-    CardInst.FrontTexture = Front->BindlessTextureHandle;
-    CardInst.BackTexture = Back->BindlessTextureHandle;
+    CardInst.Texture = Texture->BindlessTextureHandle;
+    CardInst.FrontUv = Card.FrontUv;
+    CardInst.BackUv = Card.BackUv;
     CardInst.Model = Model;
 
     CardInstances.push_back(CardInst);
@@ -499,7 +498,7 @@ void renderer::CreateQuadMesh()
             -0.5f,  0.5f, 0.0f,  0.0f,  1.0f   // top-left
         };
 
-    // Create and allocate Buffer Storage, each VAO binds it as its per vertex data
+    // Each VAO binds it as its per vertex data
     glCreateBuffers(1, &QuadVBO);
     glNamedBufferStorage(QuadVBO, sizeof(Vertices), Vertices, GL_DYNAMIC_STORAGE_BIT);
     Log(Info, "OPENGL, Allocating %zu bytes to QuadVBO", sizeof(Vertices));
@@ -679,12 +678,16 @@ void renderer::CreateCardMesh()
         }
 
         glEnableVertexArrayAttrib(CardVAO, 7);
-        glVertexArrayAttribIFormat(CardVAO, 7, 2, GL_UNSIGNED_INT, offsetof(card_instance, FrontTexture));
+        glVertexArrayAttribIFormat(CardVAO, 7, 2, GL_UNSIGNED_INT, offsetof(card_instance, Texture));
         glVertexArrayAttribBinding(CardVAO, 7, BindingPoint);
 
         glEnableVertexArrayAttrib(CardVAO, 8);
-        glVertexArrayAttribIFormat(CardVAO, 8, 2, GL_UNSIGNED_INT, offsetof(card_instance, BackTexture));
+        glVertexArrayAttribFormat(CardVAO, 8, 4, GL_FLOAT, GL_FALSE, offsetof(card_instance, FrontUv));
         glVertexArrayAttribBinding(CardVAO, 8, BindingPoint);
+
+        glEnableVertexArrayAttrib(CardVAO, 9);
+        glVertexArrayAttribFormat(CardVAO, 9, 4, GL_FLOAT, GL_FALSE, offsetof(card_instance, BackUv));
+        glVertexArrayAttribBinding(CardVAO, 9, BindingPoint);
     }
 }
 

@@ -17,6 +17,9 @@ constexpr f32 SfxVolume = 0.4f;
 constexpr f32 MusicVolume = SfxVolume * 0.5f;
 constexpr u32 CardsToFacePerRoom = 3; // A turn ends once 3 of the 4 Room cards were faced, the 4th stays for the next Room
 constexpr f32 SlainMonsterStagger = 1.8f; // Centimeters, wider than the number box of a card
+constexpr f32 CardMoveDuration = 0.35f; // Seconds
+constexpr f32 CardDealDelay    = 0.08f; // Seconds, so the cards of a deal leave the Dungeon one by one
+constexpr f32 CardMaxLift      = 4.0f;  // Centimeters, so a moving card passes over the piles
 constexpr f32 MaxAnimationDeltaTime = 0.05f; // Seconds, longer frames are cut to this so the cards don't jump
 
 // Screen text sizes are given for this window height, they scale with the window like the table does
@@ -171,7 +174,7 @@ private:
     audio_system *Audio;
     asset_manager *AssetMgr;
 
-    u64 CardBackTexture;
+    u64 CardAtlasTexture;
     u64 HeartTexture;
     b32 HasHeartTexture;
 
